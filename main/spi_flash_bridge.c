@@ -280,10 +280,15 @@ esp_err_t spi_flash_bridge_write(uint32_t addr, const uint8_t *data, uint32_t si
     return err;
 }
 
-void spi_flash_bridge_read(uint32_t addr, uint8_t *data, uint32_t size)
+esp_err_t spi_flash_bridge_read(uint32_t addr, uint8_t *data, uint32_t size)
 {
-    if (ensure_flash_ready() != ESP_OK) return;
-    esp_flash_read(s_ext_flash, data, addr, size);
+    esp_err_t err = ensure_flash_ready();
+    if (err != ESP_OK) return err;
+    err = esp_flash_read(s_ext_flash, data, addr, size);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Flash read failed at 0x%" PRIx32 ": %s", addr, esp_err_to_name(err));
+    }
+    return err;
 }
 
 void spi_flash_bridge_lock(void)
