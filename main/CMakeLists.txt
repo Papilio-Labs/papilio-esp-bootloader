@@ -8,6 +8,7 @@ idf_component_register(SRCS
     "wifi_log.c"
     "spi_flash_bridge.c"
     "fpga_bootloader.c"
+    "fpga_data_flash.c"
     INCLUDE_DIRS "."
 )
 

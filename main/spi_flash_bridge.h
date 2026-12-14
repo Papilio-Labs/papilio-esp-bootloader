@@ -60,8 +60,8 @@ esp_err_t spi_flash_bridge_erase_region(uint32_t addr, uint32_t size);
 /** Write `size` bytes from `data` to the flash at `addr`, returning errors. */
 esp_err_t spi_flash_bridge_write(uint32_t addr, const uint8_t *data, uint32_t size);
 
-/** Read `size` bytes from the flash at `addr` into `data`. */
-void spi_flash_bridge_read(uint32_t addr, uint8_t *data, uint32_t size);
+/** Read `size` bytes from the flash at `addr` into `data`, returning errors. */
+esp_err_t spi_flash_bridge_read(uint32_t addr, uint8_t *data, uint32_t size);
 
 /**
  * Exclusive access to the flash bus for the duration of an erase/write

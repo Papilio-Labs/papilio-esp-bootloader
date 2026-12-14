@@ -46,6 +46,17 @@ void app_main(void)
     ESP_LOGI(TAG, "Reset reason: %d", reason);
     ESP_LOGI(TAG, "================================================");
 
+    /* Normally the loader runs from `factory`, where this is a no-op. A test
+     * build installed into an ota slot (via /update) boots in PENDING_VERIFY
+     * with rollback enabled, and esp_ota_begin() then refuses every /update
+     * (ESP_ERR_OTA_ROLLBACK_INVALID_STATE) -- leaving no network way back to
+     * the Companion. Confirm the image so a test loader can always reflash. */
+    if (running->type == ESP_PARTITION_TYPE_APP &&
+        running->subtype >= ESP_PARTITION_SUBTYPE_APP_OTA_MIN &&
+        running->subtype < ESP_PARTITION_SUBTYPE_APP_OTA_MAX) {
+        esp_ota_mark_app_valid_cancel_rollback();
+    }
+
     wifi_init_start();
     wifi_log_start();
     spi_flash_bridge_init();

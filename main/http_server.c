@@ -29,6 +29,7 @@
 
 #include "jtag_gowin.h"
 #include "http_server.h"
+#include "fpga_data_flash.h"
 #include "spi_flash_bridge.h"
 #include "fpga_bootloader.h"
 #include "loader_led.h"
@@ -176,6 +177,8 @@ static esp_err_t handle_status(httpd_req_t *req)
         "POST /fpga-jtag-sram -- program FPGA SRAM via JTAG (.bin bitstream)\n"
         "GET  /fpga-flash-id -- load the SPI bridge and read the FPGA flash JEDEC ID\n"
         "GET  /fpga-flash-id-current -- read the FPGA flash through the currently running bridge\n"
+        "GET  /fpga-flash-read?addr=0x200000&len=N -- read the FPGA flash data area (0x200000+)\n"
+        "POST /fpga-flash-write?addr=0x200000 -- write the data area (4 KB aligned, verified)\n"
         "POST /update -- flash ESP32 app into inactive ota_0/ota_1 slot and boot it\n"
         "GET  /update-target -- show which slot the next /update would target\n"
         "POST /resume -- boot into the already-flashed user app, no re-upload needed\n");
@@ -728,7 +731,7 @@ void loader_http_server_start(void)
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.server_port = LOADER_HTTP_PORT;
     config.stack_size = 8192;
-    config.max_uri_handlers = 12;  /* 8 real routes + 4 OPTIONS preflight routes */
+    config.max_uri_handlers = 12 + FPGA_DATA_FLASH_URI_COUNT;  /* 8 real routes + 4 OPTIONS preflight routes + data flash */
 
     httpd_handle_t server = NULL;
     if (httpd_start(&server, &config) != ESP_OK) {
@@ -781,6 +784,9 @@ void loader_http_server_start(void)
         options_uris[i].handler = handle_options_preflight;
         httpd_register_uri_handler(server, &options_uris[i]);
     }
+
+    /* FPGA flash data area (0x200000+), e.g. C64Nano's 1541 DOS ROMs. */
+    fpga_data_flash_register(server);
 
     ESP_LOGI(TAG, "HTTP server started on port %d", LOADER_HTTP_PORT);
     ESP_LOGI(TAG, "  curl -X POST http://<device-ip>:%d/fpga-jtag-sram --data-binary @bitstream.bin", LOADER_HTTP_PORT);
