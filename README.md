@@ -7,3 +7,8 @@ Persistent FPGA uploads erase complete 4 KB sectors, including the final
 partial sector of a bitstream. USB and HTTP uploads stop on erase/write errors
 instead of acknowledging failed operations. Completion acknowledgements do
 not provide full-image readback verification.
+
+`GET /fpga-flash-read` and `POST /fpga-flash-write` give access to the FPGA
+flash data area (0x200000 and up), where cores keep extra files such as the
+C64 core's 1541 drive ROMs. Writes must be 4 KB aligned, never touch the
+bitstream area below 0x200000, and are verified by a CRC32 read-back.
