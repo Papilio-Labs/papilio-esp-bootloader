@@ -9,6 +9,6 @@ instead of acknowledging failed operations. Completion acknowledgements do
 not provide full-image readback verification.
 
 `GET /fpga-flash-read` and `POST /fpga-flash-write` give access to the FPGA
-flash data area (0x200000 and up), where cores keep extra files such as the
+flash data area (0x100000 and up), where cores keep extra files such as the
 C64 core's 1541 drive ROMs. Writes must be 4 KB aligned, never touch the
-bitstream area below 0x200000, and are verified by a CRC32 read-back.
+bitstream area below 0x100000 (a bitstream update erases only the bitstream's own length, at most 1 MB), and are verified by a CRC32 read-back.
