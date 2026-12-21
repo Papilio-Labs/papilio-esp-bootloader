@@ -105,7 +105,7 @@ static esp_err_t handle_read(httpd_req_t *req)
     }
     if (addr < FPGA_DATA_FLASH_MIN || len == 0 || len > FPGA_DATA_FLASH_MAX_LEN) {
         return send_err(req, HTTPD_400_BAD_REQUEST,
-                        "addr must be >= 0x200000 (data area) and len 1..0x200000");
+                        "addr must be >= 0x100000 (data area) and len 1..0x200000");
     }
 
     uint8_t *buf = malloc(CHUNK);
@@ -156,7 +156,7 @@ static esp_err_t handle_write(httpd_req_t *req)
     if (addr < FPGA_DATA_FLASH_MIN || addr % SPI_FLASH_SEC_SIZE != 0 ||
         len == 0 || len > FPGA_DATA_FLASH_MAX_LEN) {
         return send_err(req, HTTPD_400_BAD_REQUEST,
-                        "addr must be 4 KB aligned and >= 0x200000; body 1..0x200000 bytes");
+                        "addr must be 4 KB aligned and >= 0x100000; body 1..0x200000 bytes");
     }
 
     uint8_t *buf = malloc(CHUNK);

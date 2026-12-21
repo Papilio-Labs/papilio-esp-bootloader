@@ -28,7 +28,7 @@
 
 #include "esp_http_server.h"
 
-#define FPGA_DATA_FLASH_MIN  0x200000u   /* first byte above the bitstream area */
+#define FPGA_DATA_FLASH_MIN  0x100000u   /* first byte above the bitstream area (bitstreams are capped at 1 MB) */
 #define FPGA_DATA_FLASH_MAX_LEN 0x200000u /* largest single read or write */
 
 /** Number of URI handlers fpga_data_flash_register() adds. */

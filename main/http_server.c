@@ -50,7 +50,7 @@ static const char *TAG = "http_server";
  * path so both transports erase/write the exact same address range. */
 #define FPGA_FLASH_BUF  8192
 #define FPGA_FLASH_ADDR 0x000000
-#define FPGA_FLASH_SIZE 0x200000  /* 2 MB max for FPGA bitstream */
+#define FPGA_FLASH_SIZE 0x100000  /* 1 MB max for FPGA bitstream; only the bitstream length is erased, so ROMs from 0x100000 up survive a core update */
 
 /* =========================================================================
  * CORS support -- lets a browser-hosted page (e.g. papilioworks.com/loader)
@@ -177,8 +177,8 @@ static esp_err_t handle_status(httpd_req_t *req)
         "POST /fpga-jtag-sram -- program FPGA SRAM via JTAG (.bin bitstream)\n"
         "GET  /fpga-flash-id -- load the SPI bridge and read the FPGA flash JEDEC ID\n"
         "GET  /fpga-flash-id-current -- read the FPGA flash through the currently running bridge\n"
-        "GET  /fpga-flash-read?addr=0x200000&len=N -- read the FPGA flash data area (0x200000+)\n"
-        "POST /fpga-flash-write?addr=0x200000 -- write the data area (4 KB aligned, verified)\n"
+        "GET  /fpga-flash-read?addr=0x100000&len=N -- read the FPGA flash data area (0x100000+)\n"
+        "POST /fpga-flash-write?addr=0x100000 -- write the data area (4 KB aligned, verified)\n"
         "POST /update -- flash ESP32 app into inactive ota_0/ota_1 slot and boot it\n"
         "GET  /update-target -- show which slot the next /update would target\n"
         "POST /resume -- boot into the already-flashed user app, no re-upload needed\n");
@@ -584,8 +584,9 @@ static esp_err_t handle_fpga_update(httpd_req_t *req)
 
     spi_flash_bridge_lock();
 
-    ESP_LOGI(TAG, "Erasing flash region @ 0x%06x (%d bytes)", FPGA_FLASH_ADDR, FPGA_FLASH_SIZE);
-    esp_err_t err = spi_flash_bridge_erase_region(FPGA_FLASH_ADDR, FPGA_FLASH_SIZE);
+    /* Erase only what the bitstream needs (the bridge rounds up to a 4 KB sector). */
+    ESP_LOGI(TAG, "Erasing flash region @ 0x%06x (%d bytes)", FPGA_FLASH_ADDR, req->content_len);
+    esp_err_t err = spi_flash_bridge_erase_region(FPGA_FLASH_ADDR, (uint32_t)req->content_len);
     if (err != ESP_OK) {
         free(buf);
         spi_flash_bridge_unlock();
@@ -785,7 +786,7 @@ void loader_http_server_start(void)
         httpd_register_uri_handler(server, &options_uris[i]);
     }
 
-    /* FPGA flash data area (0x200000+), e.g. C64Nano's 1541 DOS ROMs. */
+    /* FPGA flash data area (0x100000+), e.g. C64Nano's 1541 DOS ROMs. */
     fpga_data_flash_register(server);
 
     ESP_LOGI(TAG, "HTTP server started on port %d", LOADER_HTTP_PORT);
